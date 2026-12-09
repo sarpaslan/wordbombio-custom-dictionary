@@ -49,6 +49,14 @@ npm run dev
 
 Same as `npm start`, but it restarts the process every time you save a file.
 
+## Test it
+
+```sh
+npm test
+```
+
+The tests ask the feed for prompts and play words through the language like a room does, with `createTestFeed` from `@wordbombio/sdk/testing` and the sample language, so they need no key and connect to nothing. They check that every prompt's count is the real number of words it fits, the mix of kinds, and that a word counts only when it's in the list, typed in lowercase or with a curly apostrophe too.
+
 ## How it plays
 
 1. **Your letters.** `src/rules.ts` turns the list into the rules players type with. `letters` is every character your words use, and players can type only those. `bar`, the regen bar, holds the letters and digits found in at least 1 word in 200, up to 40 of them. `case` uppercases what players type, `map` turns a phone's curly apostrophe into a straight one, and `max` caps a word at 30 characters. Change any of them there, or write your own `letters` string, say to let players type characters no word uses.
@@ -67,11 +75,12 @@ It's seeded, so the same `SEED` gives the same 50,000 words on every start and e
 
 | | |
 |---|---|
-| `server.ts` | Loads the dictionary, sets the language from its rules, checks every word against it and answers every ask with `prompts.next(ask.count)` |
+| `server.ts` | Loads the dictionary, sets the language from it and answers every ask with `prompts.next(ask.count)` |
 | `src/dictionary.ts` | Reads `words.txt`, or makes the sample when there's none, and normalizes every word the way players' typing is normalized |
-| `src/rules.ts` | The language rules: letters, regen bar, case, replacements and the longest word |
+| `src/rules.ts` | The language: letters, regen bar, case, replacements, the longest word, and the check of every word against the list |
 | `src/prompts.ts` | The prompt index: every 2 to 4 character piece with its counts, picked by count window per match kind |
 | `src/sample.ts` | The seeded sample language |
+| `test/dictionary.test.ts` | The feed and the word check, run like a room runs them, on the sample language |
 
 ## Troubleshooting
 
