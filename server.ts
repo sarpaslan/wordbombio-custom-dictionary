@@ -1,5 +1,6 @@
 import { WordBomb } from "@wordbombio/sdk";
 import { loadDictionary } from "./src/dictionary.js";
+import { options } from "./src/options.js";
 import { PromptIndex } from "./src/prompts.js";
 import { languageOf } from "./src/rules.js";
 
@@ -14,11 +15,14 @@ const bot = await WordBomb.connect();
 
 bot.language(language);
 
-bot.prompts((ask) => {
-  const fed = prompts.next(ask.count);
-  console.log(`[dictionary] room ${ask.room} asked for ${ask.count}, sent ${fed.length}`);
-  return fed;
-});
+bot.prompts(
+  (ask) => {
+    const fed = prompts.next(ask);
+    console.log(`[dictionary] room ${ask.room} asked for ${ask.count} ${ask.options.difficulty} prompts, sent ${fed.length}`);
+    return fed;
+  },
+  { options },
+);
 
 bot.on("error", (e) => console.error("[dictionary]", e));
 console.log(`[dictionary] ${bot.me.name} is ready to play its own dictionary`);

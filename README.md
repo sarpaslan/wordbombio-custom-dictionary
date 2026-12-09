@@ -55,15 +55,23 @@ Same as `npm start`, but it restarts the process every time you save a file.
 npm test
 ```
 
-The tests ask the feed for prompts and play words through the language like a room does, with `createTestFeed` from `@wordbombio/sdk/testing` and the sample language, so they need no key and connect to nothing. They check that every prompt's count is the real number of words it fits, the mix of kinds, and that a word counts only when it's in the list, typed in lowercase or with a curly apostrophe too.
+The tests ask the feed for prompts and play words through the language like a room does, with `createTestFeed` from `@wordbombio/sdk/testing` and the sample language, so they need no key and connect to nothing. They check that every prompt's count is the real number of words it fits, the mix of kinds, that easy prompts fit more words than hard ones, and that a word counts only when it's in the list, typed in lowercase or with a curly apostrophe too.
 
 ## How it plays
 
 1. **Your letters.** `src/rules.ts` turns the list into the rules players type with. `letters` is every character your words use, and players can type only those. `bar`, the regen bar, holds the letters and digits found in at least 1 word in 200, up to 40 of them. `case` uppercases what players type, `map` turns a phone's curly apostrophe into a straight one, and `max` caps a word at 30 characters. Change any of them there, or write your own `letters` string, say to let players type characters no word uses.
-2. **Prompts with real counts.** At startup it counts every 2, 3 and 4 character piece of every word: how many words contain it, start with it and end with it. Every prompt it feeds is one of those pieces with its exact count, which players see with the prompt, like `ARO` (in 86 words of the sample) or `TEIN` (starting 33). Contains prompts are pieces found in 25 to 2,500 words and starts and ends prompts in 15 to 1,200 (`WINDOWS` in `src/prompts.ts`), mixed three contains to one starts and one ends. A prompt comes back only after the rest of its kind went out once, and pieces with a space are never prompts.
+2. **Prompts with real counts.** At startup it counts every 2, 3 and 4 character piece of every word: how many words contain it, start with it and end with it. Every prompt it feeds is one of those pieces with its exact count, which players see with the prompt, like `ARO` (in 86 words of the sample) or `TEIN` (starting 33). Contains prompts are pieces found in 25 to 2,500 words and starts and ends prompts in 15 to 1,200 (`WINDOWS` in `src/prompts.ts`), mixed three contains to one starts and one ends. The host's difficulty narrows that to the commoner or rarer third (see Options). A prompt comes back only after the rest of its kind at that difficulty went out once, and pieces with a space are never prompts.
 3. **Your checks.** Every word a player submits that uses your letters and solves the prompt comes back to this process, uppercased and with the replacements applied, and it counts when it's in your list. Word Bomb waits 2 seconds for the answer, and a lookup in the list takes microseconds.
 
 Keep the process running while rooms play: Word Bomb asks it about every word, and a word with no answer counts as wrong. Rooms with app prompts give no rewards.
+
+## Options
+
+Hosts pick this in room settings before a match. `src/options.ts` declares it, `server.ts` passes it to `bot.prompts`, and every ask brings the room's value in `ask.options`.
+
+| Option | |
+|---|---|
+| Difficulty | `normal` (default) feeds every piece in the windows. `easy` feeds only the third of each kind found in the most words, and `hard` the third found in the fewest. With the sample language, easy contains prompts fit 88 words or more and hard ones 43 or fewer. |
 
 ## The sample language
 
@@ -75,10 +83,11 @@ It's seeded, so the same `SEED` gives the same 50,000 words on every start and e
 
 | | |
 |---|---|
-| `server.ts` | Loads the dictionary, sets the language from it and answers every ask with `prompts.next(ask.count)` |
+| `server.ts` | Loads the dictionary, sets the language from it, declares the options and answers every ask with `prompts.next(ask)` |
 | `src/dictionary.ts` | Reads `words.txt`, or makes the sample when there's none, and normalizes every word the way players' typing is normalized |
 | `src/rules.ts` | The language: letters, regen bar, case, replacements, the longest word, and the check of every word against the list |
-| `src/prompts.ts` | The prompt index: every 2 to 4 character piece with its counts, picked by count window per match kind |
+| `src/options.ts` | The option hosts pick |
+| `src/prompts.ts` | The prompt index: every 2 to 4 character piece with its counts, picked by count window per match kind and by difficulty |
 | `src/sample.ts` | The seeded sample language |
 | `test/dictionary.test.ts` | The feed and the word check, run like a room runs them, on the sample language |
 
@@ -92,5 +101,5 @@ It's seeded, so the same `SEED` gives the same 50,000 words on every start and e
 - **It plays the sample language with your list in place.** The file isn't named `words.txt` or isn't in this folder, next to `package.json`. The terminal names the file it loaded.
 - **`INVALID` about `letters` or `bar` at startup.** Your list uses more than 200 different characters, or a value in `src/rules.ts` breaks a rule, and the message says which. Word Bomb takes up to 200 letters and 40 regen bar tiles.
 - **A word you know is in the list counts as wrong.** Words are compared after normalizing: uppercased (with the default case) and with curly apostrophes made straight. Check its spelling in `words.txt`, and that the process is still running.
-- **The same prompts come back often.** Your list is small, so few pieces fall in the windows. Widen `WINDOWS` in `src/prompts.ts`. A match kind with nothing in its window uses all its pieces.
+- **The same prompts come back often.** Your list is small, so few pieces fall in the windows, and easy and hard each use a third of them. Widen `WINDOWS` in `src/prompts.ts`. A match kind with nothing in its window uses all its pieces.
 - **`REPLACED`.** Another process connected with the same key. Run one process per application.
