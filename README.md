@@ -4,6 +4,10 @@ A Word Bomb game mode with no client that plays your own word list. Without an `
 
 There's no client and no game state here, just one small Node process built on `bot.language` and `bot.prompts` from `@wordbombio/sdk`. With no list of your own, it makes up a sample language of 50,000 words, so it runs out of the box.
 
+<img src="docs/classic.webp" width="480" alt="The classic game playing the sample language">
+
+*Word Bomb's classic circle game playing the sample language: the prompt is AUX, after SHARO, LAITEIN and QINOPE.*
+
 ## Bring your own word list
 
 Put a `words.txt` in this folder, next to `package.json`: one word per line, UTF-8.
