@@ -106,4 +106,4 @@ It's seeded, so the same `SEED` gives the same 50,000 words on every start and e
 - **`INVALID` about `letters` or `bar` at startup.** Your list uses more than 200 different characters, or a value in `src/rules.ts` breaks a rule, and the message says which. Word Bomb takes up to 200 letters and 40 regen bar tiles.
 - **A word you know is in the list counts as wrong.** Words are compared after normalizing: uppercased (with the default case) and with curly apostrophes made straight. Check its spelling in `words.txt`, and that the process is still running.
 - **The same prompts come back often.** Your list is small, so few pieces fall in the windows, and easy and hard each use a third of them. Widen `WINDOWS` in `src/prompts.ts`. A match kind with nothing in its window uses all its pieces.
-- **`REPLACED`.** Another process connected with the same key. Run one process per application.
+- **`ALREADY_RUNNING`.** Another process is running with the same key. This one takes over by itself within a minute of the other stopping. Run one process per application.
