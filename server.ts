@@ -24,5 +24,6 @@ bot.prompts(
   { options },
 );
 
+bot.stopWith();
 bot.on("error", (e) => console.error("[dictionary]", e));
 console.log(`[dictionary] ${bot.me.name} is ready to play its own dictionary`);
